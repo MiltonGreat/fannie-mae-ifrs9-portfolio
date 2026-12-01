@@ -100,9 +100,18 @@ The sample loads in **NB01 Phase 2** via a two-location resolution:
 1. `train4.csv` (working directory)
 2. `data/train4.csv` (data folder)
 
-If neither exists, NB01 raises `FileNotFoundError` and halts. **No-synthetic-fallback
-rule:** a missing source file stops execution and never triggers a fallback. The audit log
-records the source file's content hash so the exact input is verifiable from the run.
+If neither file exists, NB01 raises `FileNotFoundError` and halts.
+
+**Synthetic-data fallback rule.** A synthetic-data fallback is permitted **only if** all
+three conditions hold: (i) the fallback is loud — printed and audit-logged as a WARNING at
+the moment it fires; (ii) the run is marked **non-authoritative** in the audit log and in
+the clean-frame filename (e.g. `*_synthetic.csv`); and (iii) the output artifacts record the
+data source as synthetic so no downstream artifact can cite a synthetic run as real. A
+silent fallback is a specification violation. This rule replaces the earlier
+"no-synthetic-fallback" rule, which was stricter than the demonstration requires; see
+`FM-REC-001` (A09) row R-06.
+
+**Status: Decided.**
 
 ---
 
@@ -154,21 +163,27 @@ pointer to the run whose hash it was recorded under.
 
 | Field | Rule |
 | :--- | :--- |
-| **Missingness threshold (high-risk)** | `20%` (per DCR data-quality rule) |
-| **Imputation method** | Median (numeric) / mode (categorical) |
+| **Investigation threshold** | `20%` — a column above 20% missing is flagged and recorded (WARNING); it is not dropped |
+| **Drop threshold** | `50%` — a column above 50% missing is dropped; imputation above this level is not reliable |
+| **Numeric imputation** | Median |
+| **Categorical imputation** | Mode |
 | **Missing indicators** | Created **before** imputation; preserved as `*_missing` columns |
 | **Post-imputation state** | Zero missing values in the clean frame *(expected; confirmed at execution)* |
 | **Sentinel handling** | Sentinel values (e.g. `999` in `MTH_SINCE_LST_DPD`, `MTH_SINCE_LAST_UPB_INC`) are checked **alongside** `NaN`; a sentinel is treated as missing for the relevant rule and flagged |
 
-The pipeline will compute, at NB01 Phase 4 and record in the DCR:
+**Two-tier threshold (resolves the prior conflict).** The 20% and 50% values are different
+controls, not competing values: 20% is an *investigation* threshold (flag and record; the
+column stays), 50% is a *drop* threshold (imputation is not credible above this level). The
+earlier draft stated a single 20% threshold, which conflicted with NB01's 50% drop rule; the
+two-tier rule makes both numbers correct at their respective levels. See `FM-REC-001` (A09)
+row R-01.
 
-- Total missing values in `train4.csv`
-- Count of columns with any missing values
-- Count of columns above the 20% threshold
-- The per-column table of high-missingness columns with counts, percentages, and
-  structural reasons
+The pipeline will compute, at NB01 Phase 4 and record in the DCR: total missing values;
+count of columns with any missing values; count above 20% (investigation); count above 50%
+(drop); and the per-column table of high-missingness columns with counts, percentages, and
+structural reasons. These are outputs of the rules above, not inputs to the specification.
 
-These are *outputs* of the rules above, not inputs to the specification.
+**Status: Decided.**
 
 ### 4.2 Why indicators are created before imputation
 

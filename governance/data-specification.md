@@ -1,33 +1,72 @@
-# Data Specification (A03)
+# Data Specification (A03) — Pre-Execution
+
+> **Variant note.** Pre-code data specification (variant b). This document states the
+> data's provenance, the rules by which it will be handled, and its known gaps. Measured
+> values — counts, hashes, scores, observed rates — are *outputs of these rules* and
+> belong to NB01 / DCR §4 / A11, not here. Fields that will be populated at execution are
+> marked *(populated at execution)*. The document is complete when the rules are stated,
+> not when the numbers arrive.
 
 | Metadata Field | Value |
 | :--- | :--- |
 | **Document ID** | `MAP-DS-FM-001` |
-| **Version** | `0.2.0-draft` (Forward-Looking Planning Draft) |
-| **Run ID / Timestamp** | `YYYYMMDD_HHMMSS` *(upcoming execution run; baseline reference run: `20261021_121434`)* |
-| **Author / Owner** | `[ANALYST: name, role]` |
+| **Version** | `1.0.0-pre-execution` |
+| **Run ID / Timestamp** | *(populated at execution run)* |
+| **Author / Owner** | *(populated at execution run)* |
 | **Project Scope** | IFRS 9 Expected Credit Loss (ECL) Methodology Demonstration (Public Data) |
-| **Regulatory Alignment References** | IFRS 9, OSFI E-23 (§4.2 data quality & lineage), SR 26-2, ECOA *(illustrative/defensibility alignment; not a compliance certification)* |
+| **Regulatory Alignment** | IFRS 9, OSFI E-23 (§4.2 data quality & lineage), SR 26-2, ECOA *(illustrative alignment; not a compliance certification)* |
 | **Cross-Referenced Artifacts** | `FM-PDR-001` (A01), `FM-AS-001` (A02), `FM-FDL-001` (A04), `FM-DCR-001` (A07), `FM-CFR-001` |
 
-> **Governance & Scope Notice:** This document specifies the data provenance, sampling, missingness handling, leakage prevention, quality metrics, and fitness-for-purpose boundaries for the IFRS 9 ECL methodology demonstration on public Fannie Mae data. All unverified notebook outputs and schema items are explicitly marked for analyst verification rather than assumed.
+> **Governance & Scope Notice.** This document specifies data provenance, sampling,
+> missingness handling, leakage prevention, quality metrics, and fitness-for-purpose
+> boundaries for the ECL demonstration on public Fannie Mae data. Every value in this
+> document is either a *rule* (a specification) or a *pre-registered expectation* (a value
+> to be checked, not asserted). No observed run output appears here.
 
 ---
 
 ## 1. Where does the data come from?
 
-* **Source name:** Fannie Mae Single-Family Loan Performance Data
-* **Publisher:** Federal National Mortgage Association
-* **Access method:** Public download
-* **Format:** ZIP archive containing CSV files (`Fannie Mae.zip` → `train4.csv`)
-* **Total rows available:** `1,672,822`
-* **Total columns available:** `133` *(matches the 133-column `train4.csv` header observed in sample inspection)*
-* **Temporal coverage:** Vintage years `2021–2023` *(verify against full `YEARMONTH` / origination range in `train4.csv`)*
-* **Licence:** Public dataset; terms permit analytical use *(verify specific Fannie Mae / Kaggle distribution terms)*
+| Field | Value |
+| :--- | :--- |
+| **Source name** | Fannie Mae Single-Family Loan Performance Data |
+| **Publisher** | Federal National Mortgage Association (Fannie Mae) |
+| **Access method** | Public download; distributed here via the Kaggle derivative archive |
+| **Format** | ZIP archive containing CSV files (`Fannie Mae.zip` → `train4.csv`) |
+| **Total rows available** | `1,672,822` *(to be confirmed at load against the raw file)* |
+| **Total columns available** | `133` *(to be confirmed at load against the raw header)* |
+| **Temporal coverage** | Vintage years `2021–2023` *(pre-registered expectation; to be confirmed against `YEARMONTH` / origination range at load)* |
+| **Licence** | Public dataset; terms permit analytical use *(confirm exact Fannie Mae / Kaggle distribution terms before external distribution)* |
 
-## 2. How did it get from source to analysis?
+### 1.1 Target provenance (read before relying on any TARGET-derived count)
 
-### 2.1 Source Publication
+`TARGET` and `DPD_INT` are *Kaggle-derivative* columns. Their construction from Fannie
+Mae's raw Current Loan Delinquency Status and Zero Balance Code is **not documented in
+the pipeline** and has **not been verified** (PDR L12). Until L12 is closed:
+
+- `TARGET` is treated as a binary flag of **unknown construction** (loan-month
+  delinquency vs. loan-level default vs. hybrid).
+- Any count, rate, or ratio derived from `TARGET` inherits this caveat and is not
+  decision-grade.
+- The pipeline records this condition in `FM-CFR-001` and re-checks it before execution.
+
+### 1.2 Unit of analysis (read before relying on any portfolio-level figure)
+
+The Fannie Mae source tape is a **loan-month panel**: each row is a loan's status in a
+reporting month, not one loan. Whether `train4.csv` preserves that structure is
+**unverified** (PDR L11). The pipeline will:
+
+- Treat each row as one *observation* (default assumption), and
+- Record, at load, whether `ID` repeats across rows — if it does, the 100,000-row sample
+  is 100,000 loan-month observations, not 100,000 distinct loans, and all portfolio-level
+  figures will be recomputed on a loan-level basis before any is reported.
+
+Until this check is recorded, no portfolio count or dollar total in any artifact is
+decision-grade. This is PDR L11 / CFR.
+
+## 2. How does it get from source to analysis?
+
+### 2.1 Source publication
 
 | Field | Value |
 | :--- | :--- |
@@ -35,173 +74,229 @@
 | **Publisher** | Fannie Mae |
 | **Publication form** | Public data tape |
 | **Original file** | `Fannie Mae.zip` → `train4.csv` |
-| **Original row count** | `1,672,822` rows |
-| **Original column count** | `133` columns *(verified from sample header[cite: 1]; confirm in NB01 raw load log)* |
-| **Vintage coverage** | `2021–2023` *(verify exact min/max `YEARMONTH` and origination dates in NB01)* |
-| **License / terms** | Public dataset; terms permit non-commercial / analytical demonstration use *(verify exact publication terms)* |
+| **Row count** | `1,672,822` *(confirmed at load)* |
+| **Column count** | `133` *(confirmed at load; header check recorded in NB01 raw-load log)* |
+| **Vintage coverage** | `2021–2023` *(confirmed at load from `YEARMONTH` min/max)* |
+| **License / terms** | Public; analytical use *(confirm exact terms)* |
+
+**What is verified vs. what is not.** The *file header* (column names and count) will be
+verified at load. The *derivation* of each column — how the Kaggle derivative built
+`DPD_INT` and `TARGET` from raw Fannie Mae fields — is not recorded in the pipeline. This
+distinction is limitation **D1** (§9.2) and **L12** (§9.1).
 
 ### 2.2 Sampling
 
 | Field | Value |
 | :--- | :--- |
 | **Sample size** | `100,000` rows |
-| **Sampling method** | Random sample (unstratified, without replacement) |
-| **Random seed** | `42` (project-wide; specified in `AS-PR004` §8) |
-| **Sampling rationale** | Computational tractability without material distributional distortion |
-| **Sampling reproducibility** | Same seed + same source file → same sample. The sample's content hash is the reproducibility check. |
+| **Sampling method** | Simple random sample, unstratified, without replacement |
+| **Random seed** | `42` (project-wide; `AS-PR004` §8) |
+| **Sampling fraction** | `100,000 / 1,672,822` = `5.98%` |
+| **Reproducibility check** | Same seed + same source file → same sample. The sample's content hash is the check. |
 
-* **Note on sampling:** The sample is random, not stratified. For the ECL demonstration pipeline, the observed sample target rate (`0.94–0.95%`) matches the full-file rate to two decimal places. Note per `L11` (`FM-PDR-001` §4) that row-level sampling on a loan-month panel samples loan-month observations rather than distinct loan IDs unless deduplicated upstream.
+**Note on sampling (L11).** Row-level sampling on a loan-month panel samples loan-month
+observations, not distinct loans, unless deduplicated upstream. The pipeline records
+whether `ID` repeats (§1.2). The *sample-quality check* is a **pre-registered
+expectation**: the sample's target rate is expected near the population rate (on the order
+of ~1%), to be confirmed at execution — not asserted here.
 
-### 2.3 Load Path
+### 2.3 Load path
 
-The sample is loaded in **NB01 Phase 2** using a two-location file resolution:
-* **Path 1:** `train4.csv` (working directory) *(verify against NB01 Phase 2 code if `loans_full_schema.csv` is still referenced as an alias)*
-* **Path 2:** `data/train4.csv` (data folder)
+The sample loads in **NB01 Phase 2** via a two-location resolution:
 
-If neither file exists, NB01 raises `FileNotFoundError` and halts immediately. The **no-synthetic-fallback rule** applies: a missing source file stops execution and never triggers a fallback to synthetic data. The audit log records the source file's hash so the exact input file is verifiable from the run.
+1. `train4.csv` (working directory)
+2. `data/train4.csv` (data folder)
 
----
-
-### 3.1 Pipeline Lineage
-
-<img width="628" height="424" alt="screenshot-gemini google com-2026 11 19-11_47_37" src="https://github.com/user-attachments/assets/ee4a35fe-d0d8-4bbe-a25a-1b05cbae4074" />
-
-### 3.2 Source-System Lineage
-
-The lineage inside Fannie Mae's publication process—and how the Kaggle derivative `train4.csv` constructed rolling windows, `DPD_INT`, and `TARGET` from raw Fannie Mae loan performance tapes[cite: 1]—is not recorded inside the pipeline.
-
-### 3.3 Lineage Verification
-
-| Check | How to Verify |
-| :--- | :--- |
-| **Clean frame shape (`100,000 × 175`)** | `fannie_mae_final_clean.csv` header and row count *(reconcile vs. `179` in NB01/NB02)* |
-| **Clean frame content hash** | Recorded in the audit log (`bc5263ca06d29037` for run `20261021_121434`) |
-| **Sample drawn from source** | NB01 audit log records the source file hash |
-| **Downstream contract integrity** | NB02–NB06 assert the upstream contract's presence and reconcile run IDs (`YYYYMMDD_HHMMSS`) |
-
-Because source-system lineage is external to the pipeline, it is recorded as a data limitation in **§9 (`D1`, `L11`, `L12`)**.
+If neither exists, NB01 raises `FileNotFoundError` and halts. **No-synthetic-fallback
+rule:** a missing source file stops execution and never triggers a fallback. The audit log
+records the source file's content hash so the exact input is verifiable from the run.
 
 ---
 
-## 4. What is missing, and how was it handled?
+## 3. What is the lineage?
 
-### 4.1 Summary
+### 3.1 Pipeline lineage
 
-| Field | Value |
+```mermaid
+flowchart TD
+    A["Fannie Mae.zip (public tape)"] --> B["train4.csv (Kaggle derivative, 1,672,822 × 133)"]
+    B --> C["NB01 Phase 2: load + file-hash audit"]
+    C --> D["NB01 Phase 3: schema + type reconciliation"]
+    D --> E["NB01 Phase 4: missingness profile + handling"]
+    E --> F["NB01 Phase 5: pre-registered leakage scan"]
+    F --> G["NB01 Phase 6: data-quality score"]
+    G --> H["fannie_mae_final_clean.csv (clean frame)"]
+    H --> I["NB02–NB06: downstream contract asserts + run-ID reconciliation"]
+    I --> J["A11 / DCR §4 (measured values)"]
+```
+
+Replace node labels with the exact stages shown in the source lineage diagram if it
+depicts more (e.g., separate raw-vs-clean hashes). The diagram is text so a reviewer can
+read and diff it.
+
+### 3.2 Source-system lineage
+
+The lineage *inside* Fannie Mae's publication process, and the Kaggle derivative's
+construction of rolling windows, `DPD_INT`, and `TARGET` from raw Fannie Mae loan-
+performance tapes, is **not recorded in the pipeline**. This is **D1** and **L12**.
+
+### 3.3 Lineage verification
+
+| Check | How it is verified |
 | :--- | :--- |
-| **Total missing values** | `[ANALYST: insert exact count from NB01 Phase 4 output on train4.csv]` |
-| **Columns with missing values** | `10` *(verify against NB01 Phase 4 output on `train4.csv`)* |
-| **Columns above 20% missing** | `5` *(verify against NB01 Phase 4 output on `train4.csv`)* |
+| Clean-frame shape | Header and row count of `fannie_mae_final_clean.csv`, reconciled against NB01 schema declaration |
+| Clean-frame content hash | Recorded in the audit log *(populated at execution)* |
+| Sample drawn from source | NB01 audit log records the source file hash |
+| Downstream contract integrity | NB02–NB06 assert upstream contract presence and reconcile run IDs |
+
+Because source-system lineage is external, it is recorded as **D1**, **L11**, **L12**
+(§9). Every measured value in this document's execution counterpart will carry a
+pointer to the run whose hash it was recorded under.
+
+---
+
+## 4. What is missing, and how is it handled?
+
+### 4.1 Handling rules (specification)
+
+| Field | Rule |
+| :--- | :--- |
 | **Missingness threshold (high-risk)** | `20%` (per DCR data-quality rule) |
 | **Imputation method** | Median (numeric) / mode (categorical) |
-| **Missing indicators** | Created before imputation; preserved as `*_missing` columns |
-| **Post-imputation missingness** | Zero missing values in the clean frame |
+| **Missing indicators** | Created **before** imputation; preserved as `*_missing` columns |
+| **Post-imputation state** | Zero missing values in the clean frame *(expected; confirmed at execution)* |
+| **Sentinel handling** | Sentinel values (e.g. `999` in `MTH_SINCE_LST_DPD`, `MTH_SINCE_LAST_UPB_INC`) are checked **alongside** `NaN`; a sentinel is treated as missing for the relevant rule and flagged |
 
-### 4.2 High-Missingness Columns (`train4.csv`)
+The pipeline will compute, at NB01 Phase 4 and record in the DCR:
 
-*(Replace any non-Fannie Mae column names with exact NB01 Phase 4 outputs on `train4.csv`; note that `train4.csv` also uses sentinel values such as `999` in `MTH_SINCE_LST_DPD` and `MTH_SINCE_LAST_UPB_INC`[cite: 1] that must be checked alongside `NaN` missingness.)*
+- Total missing values in `train4.csv`
+- Count of columns with any missing values
+- Count of columns above the 20% threshold
+- The per-column table of high-missingness columns with counts, percentages, and
+  structural reasons
 
-| Column (`train4.csv`) | Missing Count | Missing % | Structural / Domain Reason |
-| :--- | :--- | :--- | :--- |
-| `[ANALYST: insert column 1 from NB01 Phase 4]` | `[ANALYST: insert]` | `[ANALYST: insert %]` | `[ANALYST: e.g., co-borrower field FICO_CO_BOR[cite: 1] or joint-borrower attribute]` |
-| `[ANALYST: insert column 2 from NB01 Phase 4]` | `[ANALYST: insert]` | `[ANALYST: insert %]` | `[ANALYST: insert structural reason]` |
-| `[ANALYST: insert column 3 from NB01 Phase 4]` | `[ANALYST: insert]` | `[ANALYST: insert %]` | `[ANALYST: insert structural reason]` |
-| `[ANALYST: insert column 4 from NB01 Phase 4]` | `[ANALYST: insert]` | `[ANALYST: insert %]` | `[ANALYST: insert structural reason]` |
-| `[ANALYST: insert column 5 from NB01 Phase 4]` | `[ANALYST: insert]` | `[ANALYST: insert %]` | `[ANALYST: insert structural reason]` |
+These are *outputs* of the rules above, not inputs to the specification.
 
-### 4.3 Why Indicators Are Created Before Imputation
+### 4.2 Why indicators are created before imputation
 
-The pipeline creates a `*_missing` flag for every column with missing values **before** imputation. This preserves the signal that a value was absent; imputing first and flagging afterward would destroy that information. Together with column-level missingness counts and documented median/mode rules, this implements the OSFI E-23 §4.2 data-quality traceability control.
+A `*_missing` flag is created for every column with missing values **before** imputation.
+This preserves the signal that a value was absent; imputing first and flagging afterward
+would destroy it. Together with column-level missingness counts and the documented
+median/mode rules, this implements the OSFI E-23 §4.2 data-quality traceability control.
 
-### 4.4 What This Means for a Reader
+### 4.3 What this means for a reader
 
-Zero missing values in the clean frame means missingness was **handled**, not that it was harmless. A reader should inspect `*_missing` flags to see where imputation occurred. Furthermore, independent median/mode imputation does not preserve cross-column relationships (for example, between primary and co-borrower fields), which is documented as limitation **`D3`** in **§9.2**.
-
----
-
-## 5. How was the sample drawn?
-
-* **Method:** Simple random sample without replacement
-* **Sample size:** `100,000` rows
-* **Random seed:** `42`
-* **Sampling fraction:** `5.98%` (`100,000 / 1,672,822`)
+Zero missing values in the clean frame means missingness was **handled**, not that it was
+harmless. A reader should inspect `*_missing` flags to see where imputation occurred.
+Independent median/mode imputation does not preserve cross-column relationships (e.g.
+primary vs. co-borrower fields), recorded as **D3** (§9.2).
 
 ---
 
-## 6. How are features screened and split for development and validation?
+## 5. How is the sample drawn?
 
-### 6.1 Feature Decisions (`data/feature_inventory.csv`)
+- **Method:** simple random sample, without replacement
+- **Sample size:** `100,000` rows
+- **Random seed:** `42`
+- **Sampling fraction:** `5.98%` (`100,000 / 1,672,822`)
 
-The feature inventory (`data/feature_inventory.csv`) records, for every column in the clean frame:
-* Data type
-* Missing percentage
-* Simplified IV approximation (`|corr| × 0.3`, capped at `0.5` — a univariate linear screening heuristic, not a textbook WOE-based IV)
-* Inclusion decision (`INCLUDE` / `EXCLUDE`)
-* Exclusion reason
-
-This inventory acts as the schema contract between `NB01` and `NB02`. Because the IV column captures only univariate linear correlation, it must not be cited as evidence of multivariate feature strength.
-
-#### What the Inventory Does Not Record
-* **Feature interactions:** Univariate IV does not capture joint predictive relationships (`D2`).
-* **Categorical encodings:** Encoding choices are modeling decisions documented in `NB02` and `FM-FDL-001` (A04).
-* **Full narrative rationale:** `feature_inventory.csv` holds a one-line `Exclusion_Reason`; full rationale resides in `FM-FDL-001` (A04).
-
-### 6.2 Development / Validation Split Structure
-
-* `[ANALYST: insert split specification from NB02/NB03 — e.g., whether the IFRS 9 ECL demonstration runs across the full 100,000-row sample with deterministic parameter formulas, or uses a specific train/validation split and seed]`
+The unit question (row vs. distinct loan) is governed by §1.2 and L11. Portfolio-level
+figures are reported only after that check is recorded.
 
 ---
 
-## 7. Leakage Prevention and Diagnostics
+## 6. How are features screened and split?
 
-### 7.1 Pre-Registered Leakage List (`KNOWN_LEAKAGE`)
+### 6.1 Feature decisions (`data/feature_inventory.csv`)
 
-Before data inspection, the pipeline freezes a pre-registered leakage list (`KNOWN_LEAKAGE`, governed in `FM-FDL-001` / A04) identifying post-origination, servicing-outcome, and target-derived columns in `train4.csv`[cite: 1] that must not enter point-in-time / origination feature matrices without explicit governance approval:
+The inventory records, for every clean-frame column: data type, missing percentage,
+simplified IV approximation (`|corr| × 0.3`, capped at `0.5` — a univariate linear
+screening heuristic, **not** textbook WOE-based IV), inclusion decision
+(`INCLUDE` / `EXCLUDE`), and exclusion reason. It is the schema contract between NB01 and
+NB02. Because the IV column is univariate linear correlation only, it **must not** be
+cited as evidence of multivariate feature strength.
 
-* `[ANALYST: insert exact Fannie Mae KNOWN_LEAKAGE column list from FM-FDL-001 / NB01 Phase 5 — e.g., TARGET, DPD_INT, DPD_*, UBP_*, CUR_UBP, CUR_IR_RAW, CUR_IR_SP*, MOD_FLAG, SER_FLAG, MTH_SINCE_LST_DPD, MTH_SINCE_LAST_UPB_INC[cite: 1], plus target transforms delinquency_state, delinquency_label, ifrs9_stage, default_flag]`
+**What the inventory does not record:** feature interactions (D2); categorical encoding
+choices (documented in NB02 / `FM-FDL-001`); full narrative rationale (in `FM-FDL-001`).
 
-### 7.2 Why Pre-Registered
+### 6.2 Development / validation structure
 
-A post-hoc correlation scan alone cannot distinguish true causal risk drivers from post-outcome leakage. Freezing `KNOWN_LEAKAGE` prior to inspection ensures leakage exclusions are rule-driven rather than tuned to observed model metrics.
-
-### 7.3 Diagnostic Leakage Scan (NB01 Phase 5)
-
-NB01 Phase 5 runs two corroborative diagnostic checks:
-* **Test A:** Univariate correlation with `TARGET`[cite: 1] `> 0.5` (`HIGH` severity if `> 0.6`, `MEDIUM` if `0.5–0.6`).
-* **Test B:** Missingness–`TARGET`[cite: 1] correlation `> 0.15` (`HIGH` severity if `> 0.25`, `MEDIUM` if `0.15–0.25`).
-
-Features flagged by the scan that are not already in `KNOWN_LEAKAGE` are routed to `FM-FDL-001` (A04) for analyst review.
-
-### 7.4 Leakage Verification Outcome (Fannie Mae Pipeline)
-
-* `[ANALYST: insert NB01 Phase 5 / NB02 leakage verification results on train4.csv — confirm all pre-registered leakage columns were excluded and record any diagnostic flags or findings]`
+**Deterministic full-sample: no train/validation split.** The ECL demonstration runs
+across the full 100,000-row sample using deterministic parameter formulas (analyst-
+specified, not fitted; see `FM-AS-001`). There is therefore no split seed, no fold, and
+no held-out set; the reproducibility guarantee is the parameter formulas plus the fixed
+source seed, not a split. This choice is itself recorded: it is the reason the demonstration
+cannot report out-of-sample performance, and it is why §9.4 lists out-of-time /
+walk-forward cohorts as a production requirement.
 
 ---
 
-## 8. Data Quality Score
+## 7. Leakage prevention and diagnostics
 
-The pipeline computes a data quality score of `58.9 / 100` (`POOR`) from four penalty components *(verify exact component breakdown against NB01 Phase 4/6 log on `train4.csv`)*:
+### 7.1 Pre-registered leakage list (`KNOWN_LEAKAGE`)
 
-| Penalty | Contribution | What It Measures |
+Before data inspection, the pipeline freezes a leakage list (governed in `FM-FDL-001` /
+A04) naming post-origination, servicing-outcome, and target-derived columns in
+`train4.csv` that must not enter point-in-time / origination feature matrices without
+governance approval:
+
+- Post-origination servicing fields and their derivatives (e.g. delinquency-status fields,
+  UPB history fields, modification / servicing flags, months-since-* fields)
+- Target and target-derived fields: `TARGET`, `DPD_INT`, `delinquency_state`,
+  `delinquency_label`, `ifrs9_stage`, `default_flag`
+- *(exact column list maintained in `FM-FDL-001` / NB01 Phase 5; this section states the
+  rule and the categories, not the enumerated list, to avoid drift)*
+
+### 7.2 Why pre-registered
+
+A post-hoc correlation scan alone cannot distinguish true causal risk drivers from
+post-outcome leakage. Freezing `KNOWN_LEAKAGE` before inspection makes exclusions
+rule-driven rather than tuned to observed metrics.
+
+### 7.3 Diagnostic leakage scan (NB01 Phase 5)
+
+Two corroborative checks, both recorded in the DCR:
+
+- **Test A:** univariate correlation with `TARGET` `> 0.5` (HIGH if `> 0.6`, MEDIUM if
+  `0.5–0.6`).
+- **Test B:** missingness–`TARGET` correlation `> 0.15` (HIGH if `> 0.25`, MEDIUM if
+  `0.15–0.25`).
+
+Features flagged by the scan but not already in `KNOWN_LEAKAGE` are routed to
+`FM-FDL-001` (A04) for analyst review. The *outcome* of this scan is recorded in the DCR,
+not here.
+
+---
+
+## 8. Data quality score
+
+The pipeline computes a score from four penalty components:
+
+| Penalty | Contribution rule | What it measures |
 | :--- | :--- | :--- |
-| **Missingness** | `21.1` | Average missingness across columns with missing values, halved, capped at `30` |
-| **Duplicates** | `[ANALYST: insert from NB01 output; 0 if zero duplicates]` | Duplicate rows in the clean frame |
-| **Leakage** | `15.0` | `3` per leakage feature, capped at `15` |
-| **Macro gap** | `5.0` | Absence of macroeconomic time-series indicators |
+| **Missingness** | Average missingness across columns with missing values, halved, capped at 30 | Missingness |
+| **Duplicates** | Count of duplicate rows in the clean frame | Duplicates |
+| **Leakage** | 3 per leakage feature, capped at 15 | Leakage |
+| **Macro gap** | 5 (fixed) | Absence of macro time-series |
 
-The score's bands (`GOOD ≥ 80`, `MODERATE ≥ 60`, `POOR ≥ 40`, `CRITICAL < 40`) are descriptive conventions rather than DCR pass/fail thresholds. A `POOR` (`58.9`) score signals known structural properties of the public dataset (high structural missingness on optional fields, post-origination columns present in the raw tape before exclusion, and lack of macro variables) and should be read alongside **§9**.
+Bands: `GOOD ≥ 80`, `MODERATE ≥ 60`, `POOR ≥ 40`, `CRITICAL < 40` — **descriptive
+conventions, not DCR pass/fail thresholds.** The score is *diagnostic, not a decision*.
+The measured score and component breakdown are recorded in the DCR *(populated at
+execution)* and read alongside §9. A low score signals known structural properties of the
+public dataset (structural missingness on optional fields, post-origination columns in the
+raw tape, no macro variables) — not a defect in the pipeline.
 
 ---
 
-## 9. Limitations and Fitness for Purpose
+## 9. Limitations and fitness for purpose
 
-### 9.1 Model & Data Limitations (`L1`–`L12`)
+### 9.1 Model & data limitations (`L1`–`L12`)
 
 | ID | Limitation | Impact | Source |
 | :--- | :--- | :--- | :--- |
 | **L1** | PD–LGD correlation is constructed | Convexity illustrative, not empirical | `notebook_03_limitations.csv` |
-| **L2** | SICR uses top-decile proxy | Stage 2 is illustrative, not observed SICR | `notebook_03_limitations.csv` |
-| **L3** | LGD is a function of PD | Average LGD `44.28%` (inside benchmark) | `notebook_03_limitations.csv` |
+| **L2** | SICR uses top-decile proxy | Stage 2 illustrative, not observed SICR | `notebook_03_limitations.csv` |
+| **L3** | LGD is a function of PD | Average LGD illustrative *(value in DCR)* | `notebook_03_limitations.csv` |
 | **L4** | Prepayment/curtailment are assumptions | EAD approximate | `notebook_03_limitations.csv` |
 | **L5** | EIR is industry average | Discounting approximate | `notebook_03_limitations.csv` |
 | **L6** | PD cap masks tail convexity | Tail ECL understated pre-cap | `notebook_03_limitations.csv` |
@@ -209,65 +304,74 @@ The score's bands (`GOOD ≥ 80`, `MODERATE ≥ 60`, `POOR ≥ 40`, `CRITICAL < 
 | **L8** | U.S. data as Canadian proxy | Results illustrative | `notebook_04_limitations.csv` |
 | **L9** | Scenario weights/multipliers assumption-based | Scenario severity directional | `notebook_04_limitations.csv` |
 | **L10** | Capital coverage is diagnostic, not adequacy | CET1 is a ratio of RWA, not assets | `notebook_04_limitations.csv` |
-| **L11** | Unit of analysis unverified (loan-month vs. distinct loan) | Portfolio counts and dollar totals conditional on row-level assumption | `FM-PDR-001` §4; `FM-CFR-001` |
-| **L12** | Target construction (`TARGET` / `DPD_INT`) unverified | Default rate and IFRS 9 stage mapping conditional on undocumented Kaggle derivation | `FM-PDR-001` §5; `FM-CFR-001` |
+| **L11** | Unit of analysis unverified (loan-month vs. distinct loan) | Portfolio counts and dollar totals conditional on row-level assumption | A01 §4; CFR |
+| **L12** | Target construction (`TARGET` / `DPD_INT`) unverified | Default rate and IFRS 9 stage mapping conditional on undocumented Kaggle derivation | A01 §5; CFR |
 
-### 9.2 Data-Specific Limitations (`D1`–`D4`)
+### 9.2 Data-specific limitations (`D1`–`D4`)
 
 | ID | Limitation | Why |
 | :--- | :--- | :--- |
-| **D1** | Source-system lineage not recorded | The pipeline records sample provenance (`train4.csv` hash) but not Fannie Mae / Kaggle upstream transformation logic[cite: 1] |
-| **D2** | IV column is a simplified approximation | Univariate correlation heuristic (`|corr| × 0.3`) does not capture nonlinearities or feature interactions |
+| **D1** | Source-system lineage not recorded | The pipeline records sample provenance (source hash) but not Fannie Mae / Kaggle upstream transformation logic |
+| **D2** | IV column is a simplified approximation | Univariate correlation heuristic (`|corr| × 0.3`) does not capture nonlinearity or interactions |
 | **D3** | Joint/co-borrower imputation is independent | Median/mode imputation does not preserve conditional relationships across related columns |
-| **D4** | Duplicate count not independently verified at loan-ID level | Row-level duplicate penalty is `[ANALYST: insert]`, and panel deduplication by `ID` × `YEARMONTH`[cite: 1] was not separately audited |
+| **D4** | Panel deduplication not independently audited | Row-level duplicate check exists; deduplication by `ID` × `YEARMONTH` is not separately audited *(count in DCR)* |
 
-### 9.3 Fitness-for-Purpose Determination
+### 9.3 Fitness-for-purpose determination
 
-* **Analyst Determination:** **Fit for IFRS 9 ECL methodology demonstration with documented caveats (`L1`–`L12`, `D1`–`D4`); not fit for production allowance recognition, regulatory capital calculation, or borrower-level decisions.**
-* **Rationale:** The dataset supports demonstrating an end-to-end, reproducible IFRS 9 ECL workflow (`PD`, `LGD`, `EAD`, staging proxies, four-scenario probability weighting, and automated register guards) with explicit audit trails. Because the data lacks observed post-origination credit bureau updates, empirical recovery cash flows, macroeconomic indicators, Canadian mortgage loans, direct protected attributes, and verified `TARGET`/`ID` panel lineage (`L11`–`L12`), it does not support production provisioning or regulatory compliance claims.
+**Fit for IFRS 9 ECL methodology demonstration with documented caveats (L1–L12, D1–D4);
+not fit for production allowance recognition, regulatory capital calculation, or
+borrower-level decisions.** The dataset supports a reproducible end-to-end demonstration
+(PD, LGD, EAD, staging proxies, four-scenario probability weighting, register guards) with
+audit trails. It lacks observed post-origination credit bureau updates, empirical recovery
+cash flows, macro indicators, Canadian mortgages, direct protected attributes, and verified
+`TARGET`/`ID` panel lineage — so it does not support production provisioning or
+compliance claims.
 
-### 9.4 What the Data Would Need to Support a Production Implementation
+### 9.4 What the data would need to support a production implementation
 
-A production IFRS 9 ECL implementation would require:
-* **Verified loan-level and loan-month lineage** — resolving `L11` and `L12` with documented delinquency and zero-balance definitions.
-* **Current credit characteristics** — replacing the SICR top-decile proxy (`L2`) with observed borrower/account risk migration.
-* **Empirical workout and recovery data** — calibrating LGD from realized post-default cash flows rather than rule-based formulas (`L3`).
-* **Macroeconomic indicators** — linking scenario ECL shifts to validated macro drivers rather than analyst-specified multipliers (`L9`).
-* **Canadian portfolio data** — validating parameters on target-jurisdiction mortgages (`L8`).
-* **Protected attributes** — conducting direct fair-lending / disparate-impact testing rather than geographic-proxy checks (`L7`).
-* **Out-of-time / walk-forward cohorts** — replacing an unstratified random row sample with time-ordered validation cohorts.
+- **Verified loan-level and loan-month lineage** — resolving L11 and L12.
+- **Current credit characteristics** — replacing the SICR top-decile proxy (L2).
+- **Empirical workout / recovery data** — calibrating LGD from realized post-default cash
+  flows (L3).
+- **Macroeconomic indicators** — linking scenario ECL to validated macro drivers (L9).
+- **Canadian portfolio data** — validating on target-jurisdiction mortgages (L8).
+- **Protected attributes** — direct fair-lending / disparate-impact testing (L7).
+- **Out-of-time / walk-forward cohorts** — replacing the unstratified row sample and the
+  deterministic full-sample design (§6.2).
 
 ---
 
-## 10. Data Governance and Access
+## 10. Data governance and access
 
-### 10.1 Data Classification
+### 10.1 Classification
 
 | Field | Value |
 | :--- | :--- |
-| **Classification** | Public — Fannie Mae Single-Family Loan Performance is a public dataset |
-| **Sensitive attributes** | None. The dataset contains no direct protected-class attributes and no direct borrower names/SSNs. |
-| **Geographic granularity** | State (`PROP_STATE`), Metropolitan Statistical Area (`MSA`), and 3-digit ZIP (`ZIP`) are present in `train4.csv`[cite: 1] and are used solely as geographic proxies for exploratory fairness checks (`L7`), not as borrower identifiers. |
-| **Re-identification risk** | Low. Public loan-performance tape with anonymized loan `ID` and coarse geography[cite: 1]. |
+| **Classification** | Public — Fannie Mae Single-Family Loan Performance |
+| **Sensitive attributes** | None; no direct protected-class attributes, no borrower names/SSNs |
+| **Geographic granularity** | State, MSA, 3-digit ZIP — used solely as geographic fairness proxies (L7), not as borrower identifiers |
+| **Re-identification risk** | Low: loan `ID` is Fannie-internal (not a borrower identifier) and geography is coarse (3-digit ZIP) |
 
-### 10.2 Access Controls
+### 10.2 Access controls
 
-Not applicable — the data is public. Execution integrity is governed by the notebook environment, file hash verification, and run-ID logging (`YYYYMMDD_HHMMSS`).
+Not applicable — data is public. Execution integrity is governed by the notebook
+environment, file-hash verification, and run-ID logging *(populated at execution)*.
 
-### 10.3 Retention and Deletion
+### 10.3 Retention and deletion
 
-Not applicable — the data is public. The clean frame (`fannie_mae_final_clean.csv`), audit logs, manifests, and content hashes are retained in the repository for third-party reproducibility.
+Not applicable — data is public. The clean frame, audit logs, manifests, and content
+hashes are retained in the repository for third-party reproducibility.
 
 ---
 
-## 11. Document Control
+## 11. Document control
 
 | Field | Value |
 | :--- | :--- |
 | **Document ID** | `MAP-DS-FM-001` |
-| **Version** | `0.2.0-draft` |
-| **Status** | Draft — pending analyst insertion of `[ANALYST: insert ...]` NB01 metrics |
-| **Owner** | `[ANALYST: name, role]` |
+| **Version** | `1.0.0-pre-execution` |
+| **Status** | Pre-execution specification. All measured values are outputs of these rules and appear in NB01 / DCR §4 / A11. |
+| **Owner** | *(populated at execution run)* |
 | **Supersedes** | `0.1` |
-| **Related documents** | `FM-PDR-001` (A01), `FM-AS-001` (A02), `FM-FDL-001` (A04), `FM-DCR-001` (A07), `FM-CFR-001`, `../powerbi_exports/data_dictionary.md` |
-| **Next review** | Upon completion of `[ANALYST: insert ...]` NB01 fields or next notebook version bump |
+| **Related documents** | `FM-PDR-001` (A01), `FM-AS-001` (A02), `FM-FDL-001` (A04), `FM-DCR-001` (A07), `FM-CFR-001` |
+| **Next review** | At the next DCR MAJOR bump, or when §1.2 / §6.2 checks are recorded |

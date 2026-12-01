@@ -1,11 +1,5 @@
 # Problem Definition Record (A01) — Pre-Execution Plan
 
-> **Variant note.** This is the pre-code planning record (variant b).
-> Execution results, findings IDs, and observed values are deliberately absent;
-> they appear in the annotated/reconstructed variant (variant a) used for comparison.
-> Required metadata fields below are declared empty by design — a plan names its
-> fields before it has values for them.
-
 ## Metadata
 
 | Field | Value |

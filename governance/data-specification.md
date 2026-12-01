@@ -1,12 +1,5 @@
 # Data Specification (A03) — Pre-Execution
 
-> **Variant note.** Pre-code data specification (variant b). This document states the
-> data's provenance, the rules by which it will be handled, and its known gaps. Measured
-> values — counts, hashes, scores, observed rates — are *outputs of these rules* and
-> belong to NB01 / DCR §4 / A11, not here. Fields that will be populated at execution are
-> marked *(populated at execution)*. The document is complete when the rules are stated,
-> not when the numbers arrive.
-
 | Metadata Field | Value |
 | :--- | :--- |
 | **Document ID** | `MAP-DS-FM-001` |

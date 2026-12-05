@@ -1,0 +1,27 @@
+================================================================================
+DATA QUALITY ASSESSMENT REPORT (ENHANCED)
+OSFI E-23 Compliance Documentation
+================================================================================
+
+Report Date: 2026-12-02 15:32:20
+Run ID: 20261202_153118
+Sample Size: 100,000 rows
+Data source: Real Fannie Mae Data (Random Sample)
+NON_AUTHORITATIVE: False
+
+----------------------------------------
+MISSING DATA SUMMARY (OSFI E-23 s.4.3)
+----------------------------------------
+
+Total columns with missing values: 37
+Total missing values: 4,447
+Missing indicators created: 37
+Columns above 20% (investigate): 0
+Columns above 50% (drop): 0
+
+----------------------------------------
+AUDIT TRAIL
+----------------------------------------
+  Audit Log File: logs/ecl_audit_trail_20261202_153118.log
+  Run ID: 20261202_153118
+  All assumptions logged with timestamps

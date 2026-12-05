@@ -1,0 +1,100 @@
+================================================================================
+DATA CLEANING DOCUMENTATION
+OSFI E-23 Compliance
+================================================================================
+
+Cleaning Date: 2026-12-02 15:32:35
+
+----------------------------------------
+1. CLEANING DECISIONS
+----------------------------------------
+
+Missing Data Threshold: >20% missing -> Flag for investigation
+  - Columns flagged: 0
+
+Missing Data Threshold: >50% missing -> Drop column
+  - Columns dropped: 0
+
+Numeric Imputation: Median
+  - Rationale: Robust to outliers, preserves distribution
+
+Categorical Imputation: Mode
+  - Rationale: Preserves category distribution
+
+Imputation Order: Numeric first, then categorical
+  - Rationale: Prevents cascading effects
+
+Outlier Treatment: Winsorization (1st and 99th percentiles)
+  - Rationale: Less destructive than removal
+
+----------------------------------------
+2. NUMERIC IMPUTATION DETAILS
+----------------------------------------
+
+Column                     Method    Imputed_Value  Missing_Before  Missing_After
+FICO_CO_BOR               median         786.00             0              0
+pd_estimate               median           0.04             0              0
+lgd_correlated            median           0.13             0              0
+lgd_final                 median           0.11             0              0
+risk_fico                 median           0.04             0              0
+FICO_BOR                  median         786.00             0              0
+FICO_ABS_DIFF             median           0.00             0              0
+FICO_MIN                  median         780.00             0              0
+MATURITY_DIFF_STD_3M      median           0.00             0              0
+MATURITY_DIFF_STD_12M     median           0.32             0              0
+MATURITY_DIFF_STD_6M      median           0.00             0              0
+DPD_DIFF_STD_12M          median           0.00             0              0
+UBP_CHANGE_STATUS_STD_6M  median           0.00             0              0
+UBP_CHANGE_STATUS_STD_3M  median           0.00             0              0
+DPD_DIFF_STD_6M           median           0.00             0              0
+UBP_DELTA_RAT_STD_6M      median           0.00             0              0
+UBP_DELTA_RAT_STD_12M     median           0.00             0              0
+DPD_DIFF_STD_3M           median           0.00             0              0
+UBP_DELTA_RAT_STD_3M      median           0.00             0              0
+CUR_IR_SP_STD_12M         median           0.00             0              0
+CUR_IR_SP_STD_6M          median           0.00             0              0
+CUR_IR_SP_STD_3M          median           0.00             0              0
+UBP_DIFF_RAW              median        1079.35             0              0
+UBP_CHANGE_STATUS_STD_12M median           0.29             0              0
+MTH_MATURITY              median         163.00             0              0
+MATURITY_DIFF             median           0.00             0              0
+DTI                       median          31.00             0              0
+MATURITY_DIFF_MIN_3M      median           0.00             0              0
+MATURITY_DIFF_MAX_3M      median           1.00             0              0
+MATURITY_DIFF_RANGE_3M    median           0.00             0              0
+MATURITY_DIFF_RANGE_12M   median           1.00             0              0
+MATURITY_DIFF_RANGE_6M    median           0.00             0              0
+MATURITY_DIFF_MAX_12M     median           1.00             0              0
+MATURITY_DIFF_MIN_12M     median           0.00             0              0
+MATURITY_DIFF_MAX_6M      median           1.00             0              0
+MATURITY_DIFF_MIN_6M      median           0.00             0              0
+
+----------------------------------------
+3. CATEGORICAL IMPUTATION DETAILS
+----------------------------------------
+
+Column                     Method    Imputed_Value  Missing_Before  Missing_After
+SEL_NAME                  mode            OTHER             0              0
+
+----------------------------------------
+4. OUTLIER TREATMENT DETAILS
+----------------------------------------
+
+Column                  Lower_Bound  Upper_Bound  Outliers_Treated  Pct_Treated
+ORG_UPB                40000.00   625000.00           0        0.00%
+ORG_LTV                   18.00       97.00           0        0.00%
+DTI                        9.00       50.00           0        0.00%
+FICO_BOR                 643.00      820.00           0        0.00%
+AGE                        7.00       31.00           0        0.00%
+
+----------------------------------------
+5. VALIDATION RESULTS
+----------------------------------------
+
+Final Shape: (100000, 179)
+Total Missing Values: 0
+Duplicate Rows: 0
+Default Rate: 0.94%
+NON_AUTHORITATIVE: False
+
+✅ All missing values successfully imputed

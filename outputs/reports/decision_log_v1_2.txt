@@ -1,0 +1,181 @@
+================================================================================
+Run ID: 20261110_172325
+Notebook Version: 1.3
+================================================================================
+
+DECISION LOG
+
+============================================================
+DECISION: D001 - Data Quality
+============================================================
+Decision: Random sampling (100,000 rows)
+Rationale: Prevents temporal bias; reproducible
+Regulatory Reference: OSFI E-23 Principle 3.2 (traceability)
+
+============================================================
+DECISION: D002 - Data Quality
+============================================================
+Decision: Median imputation for numeric
+Rationale: Robust to outliers
+Regulatory Reference: OSFI E-23 s.4.2
+
+============================================================
+DECISION: D003 - Feature Engineering
+============================================================
+Decision: LTV threshold: 80%
+Rationale: Aligns with PMI/CMHC
+Regulatory Reference: HMDA, PMI
+
+============================================================
+DECISION: D004 - Feature Engineering
+============================================================
+Decision: FICO bands: 680, 720, 760
+Rationale: Industry standard
+Regulatory Reference: Fannie Mae risk bands
+
+============================================================
+DECISION: D005 - PD Calibration
+============================================================
+Decision: 12-month observation window
+Rationale: IFRS 9 requirement
+Regulatory Reference: IFRS 9 s.5.5.3
+
+============================================================
+DECISION: D006 - PD Calibration
+============================================================
+Decision: PIT PD
+Rationale: IFRS 9 requires current conditions
+Regulatory Reference: IFRS 9 s.5.5.3
+
+============================================================
+DECISION: D007 - SICR
+============================================================
+Decision: SICR trigger: PD > 200%
+Rationale: Industry standard
+Regulatory Reference: IFRS 9 s.5.5.9
+
+============================================================
+DECISION: D008 - SICR
+============================================================
+Decision: SICR trigger: FICO drop > 50
+Rationale: Material credit decline
+Regulatory Reference: IFRS 9 s.5.5.9
+
+============================================================
+DECISION: D009 - SICR
+============================================================
+Decision: 30 DPD backstop
+Rationale: IFRS 9 requirement
+Regulatory Reference: IFRS 9 s.5.5.11
+
+============================================================
+DECISION: D010 - LGD
+============================================================
+Decision: Base LGD: 45%
+Rationale: Historical recovery
+Regulatory Reference: IFRS 9 s.5.5.3
+
+============================================================
+DECISION: D011 - LGD
+============================================================
+Decision: LTV-based LGD adjustments
+Rationale: Collateral cushion effect
+Regulatory Reference: IFRS 9 s.5.5.3
+
+============================================================
+DECISION: D012 - EAD
+============================================================
+Decision: Prepayment rate: 8%
+Rationale: Historical average
+Regulatory Reference: IFRS 9 s.5.5.3
+
+============================================================
+DECISION: D013 - EAD
+============================================================
+Decision: Curtailment rate: 2%
+Rationale: Historical average
+Regulatory Reference: IFRS 9 s.5.5.3
+
+============================================================
+DECISION: D014 - Scenario
+============================================================
+Decision: Four scenarios
+Rationale: IFRS 9 + tail risk
+Regulatory Reference: IFRS 9 s.5.5.18
+
+============================================================
+DECISION: D015 - Scenario
+============================================================
+Decision: Weights: 45/30/15/10
+Rationale: Probability-weighted ECL
+Regulatory Reference: IFRS 9 s.5.5.17
+
+============================================================
+DECISION: D016 - Scenario
+============================================================
+Decision: Tail multipliers: 4.5x PD, 2.0x LGD
+Rationale: 2008 crisis × 1.5
+Regulatory Reference: IFRS 9 s.5.5.18
+
+============================================================
+DECISION: D017 - Capital
+============================================================
+Decision: CET1: 4.5%
+Rationale: Basel III minimum
+Regulatory Reference: Basel III
+
+============================================================
+DECISION: D018 - Fairness
+============================================================
+Decision: Protected attributes: geographic proxies
+Rationale: No protected attributes available
+Regulatory Reference: ECOA, OSFI E-23 s.6.0
+
+============================================================
+DECISION: D019 - Fairness
+============================================================
+Decision: 4/5ths rule (80%)
+Rationale: ECOA standard
+Regulatory Reference: ECOA
+
+============================================================
+DECISION: D020 - Reporting
+============================================================
+Decision: Static dashboard
+Rationale: Regulatory submission
+Regulatory Reference: OSFI E-23 s.4.2
+
+============================================================
+DECISION: D021 - EDA
+============================================================
+Decision: Exclude delinquency_state from correlation
+Rationale: It is a target transform, not an independent feature
+Regulatory Reference: SR 11-7 §V
+
+============================================================
+DECISION: D022 - EDA
+============================================================
+Decision: Exclude risk_fico from prediction
+Rationale: Monotone transform of FICO_BOR; redundant
+Regulatory Reference: SR 11-7 §V
+
+============================================================
+DECISION: D023 - EAD
+============================================================
+Decision: CCF = 0 for term mortgages
+Rationale: Basel III CCF applies only to revolving credit
+Regulatory Reference: Basel III (CCF scope)
+
+============================================================
+DECISION: D024 - Capital
+============================================================
+Decision: Portfolio-aggregate ECL for coverage diagnostic
+Rationale: Per-loan ECL vs. portfolio capital is a scale mismatch
+Regulatory Reference: Basel III
+
+============================================================
+DECISION: D025 - Fairness
+============================================================
+Decision: Do not conclude failure on geographic proxies
+Rationale: 4/5ths rule is misapplied to high-cardinality splits
+Regulatory Reference: ECOA, OSFI E-23 s.6.0

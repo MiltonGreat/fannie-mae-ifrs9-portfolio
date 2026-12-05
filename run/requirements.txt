@@ -1,0 +1,13 @@
+# Requirements for the six-notebook pipeline (01–06).
+# The reconciled pair (notebook_01_data_preparation, notebook_02_ecl_computation)
+# needs only pandas and numpy; the pinned versions below satisfy both.
+#
+# Replace the version ranges with exact versions from `pip freeze` in your
+# environment if you want the run to be byte-reproducible.
+
+pandas>=2.0,<3.0
+numpy>=1.24,<3.0
+scipy>=1.10,<2.0
+scikit-learn>=1.2,<2.0
+matplotlib>=3.6,<4.0
+seaborn>=0.12,<1.0

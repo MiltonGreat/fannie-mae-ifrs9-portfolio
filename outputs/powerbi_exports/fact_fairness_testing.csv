@@ -1,0 +1,4 @@
+Attribute,Cardinality,DI_Ratio,Pass_4_5ths,Interpretation,run_id,notebook_version
+PROP_STATE,52,0.0,False,UNRELIABLE — high cardinality (>50),20261110_174401,1.2
+MSA,328,0.0,False,UNRELIABLE — high cardinality (>50),20261110_174401,1.2
+ZIP,638,0.0,False,UNRELIABLE — high cardinality (>50),20261110_174401,1.2

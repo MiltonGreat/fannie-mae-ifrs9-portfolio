@@ -1,0 +1,11 @@
+Metric,Value,run_id,notebook_version
+Total Loans,"100,000",20261110_174401,1.2
+Default Rate,0.95%,20261110_174401,1.2
+PD,0.95%,20261110_174401,1.2
+LGD,44.28%,20261110_174401,1.2
+EAD,"$204,745",20261110_174401,1.2
+"ECL (per loan, weighted)","$2,231.16",20261110_174401,1.2
+Stage 1 %,89.1%,20261110_174401,1.2
+Stage 2 %,9.9%,20261110_174401,1.2
+Stage 3 %,1.0%,20261110_174401,1.2
+Fairness Testing Status,TESTED — see data dictionary,20261110_174401,1.2

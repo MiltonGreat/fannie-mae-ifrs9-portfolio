@@ -1,0 +1,85 @@
+{
+  "run_id": "20261110_165802",
+  "notebook_version": "1.3",
+  "upstream_nb03_run_id": "20261022_133307",
+  "config": {
+    "baseline_weight": 0.45,
+    "adverse_weight": 0.3,
+    "severely_adverse_weight": 0.15,
+    "tail_risk_weight": 0.1,
+    "cet1_ratio": 0.045,
+    "pd_cap": 0.2,
+    "lgd_cap": 0.9,
+    "eir": 0.035
+  },
+  "scenarios": {
+    "baseline": {
+      "pd": 0.00953,
+      "lgd": 0.44275800000000004,
+      "ecl": 834.7033009297414,
+      "weight": 0.45,
+      "weighted_ecl": 375.61648541838366
+    },
+    "adverse": {
+      "pd": 0.017154000000000003,
+      "lgd": 0.5313096,
+      "ecl": 1802.9591300082418,
+      "weight": 0.3,
+      "weighted_ecl": 540.8877390024725
+    },
+    "severely_adverse": {
+      "pd": 0.02859,
+      "lgd": 0.6641370000000001,
+      "ecl": 3756.164854183837,
+      "weight": 0.15,
+      "weighted_ecl": 563.4247281275756
+    },
+    "tail_risk": {
+      "pd": 0.042885,
+      "lgd": 0.8855160000000001,
+      "ecl": 7512.329708367673,
+      "weight": 0.1,
+      "weighted_ecl": 751.2329708367674
+    }
+  },
+  "total_weighted_ecl": 2231.1619233851993,
+  "ecl_ratio_of_ead": 0.01089727539808696,
+  "pd_cap_sensitivity": {
+    "pre_cap_tail_pd": 0.042885,
+    "uncapped_tail_ecl": 7512.329708367673,
+    "capped_tail_ecl": 7512.329708367673,
+    "cap_effect_pct": 0.0
+  },
+  "capital_coverage": {
+    "total_assets": 1000000000.0,
+    "portfolio_size": 100000,
+    "portfolio_ecl_weighted": 223116192.33851993,
+    "portfolio_ecl_tail": 751232970.8367673,
+    "ecl_pct_of_assets_weighted": 22.311619233851992,
+    "ecl_pct_of_assets_tail": 75.12329708367673,
+    "ecl_to_cet1_weighted": 495.8137607522665,
+    "ecl_to_cet1_tail": 1669.4066018594829
+  },
+  "severity_check": {
+    "historical_avg_ecl": 0.014399999999999998,
+    "severely_adverse_ecl_rate": 0.018345581478260875,
+    "ratio_vs_historical": 1.2739987137681166
+  },
+  "fairness": {
+    "PROP_STATE": {
+      "cardinality": 52,
+      "di_ratio": 0.0,
+      "interpretation": "UNRELIABLE \u2014 high cardinality (>50)"
+    },
+    "MSA": {
+      "cardinality": 328,
+      "di_ratio": 0.0,
+      "interpretation": "UNRELIABLE \u2014 high cardinality (>50)"
+    },
+    "ZIP": {
+      "cardinality": 638,
+      "di_ratio": 0.0,
+      "interpretation": "UNRELIABLE \u2014 high cardinality (>50)"
+    }
+  }
+}

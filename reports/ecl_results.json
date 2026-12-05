@@ -1,0 +1,213 @@
+{
+  "run_id": "20261203_125831",
+  "notebook_version": "1.1",
+  "input": {
+    "file": "data\\fannie_mae_final_clean.csv",
+    "hash": "c0b5546e5bbd8a73",
+    "shape": [
+      100000,
+      184
+    ],
+    "rows": 100000,
+    "unit_of_analysis_check": {
+      "rows": 100000,
+      "unique_ids": 65057,
+      "loan_month_condition": true,
+      "note": "If loan_month_condition is true, portfolio ECL is a sum over loan-month observations, not distinct loans. Disclosed per L11."
+    }
+  },
+  "parameters": {
+    "discount_factor": 0.9661835748792271,
+    "eir": 0.035,
+    "stage_pd_multiplier": {
+      "1": 1.0,
+      "2": 2.0,
+      "3": 3.0
+    },
+    "scenarios": [
+      {
+        "name": "Baseline",
+        "weight": 0.45,
+        "pd_mult": 1.0,
+        "lgd_mult": 1.0
+      },
+      {
+        "name": "Adverse",
+        "weight": 0.3,
+        "pd_mult": 1.8,
+        "lgd_mult": 1.2
+      },
+      {
+        "name": "Severely Adverse",
+        "weight": 0.15,
+        "pd_mult": 3.0,
+        "lgd_mult": 1.5
+      },
+      {
+        "name": "Tail Risk",
+        "weight": 0.1,
+        "pd_mult": 4.5,
+        "lgd_mult": 2.0
+      }
+    ]
+  },
+  "stage_distribution": {
+    "1": {
+      "count": 89146,
+      "pct_of_portfolio": 89.146
+    },
+    "2": {
+      "count": 9915,
+      "pct_of_portfolio": 9.915000000000001
+    },
+    "3": {
+      "count": 939,
+      "pct_of_portfolio": 0.9390000000000001
+    }
+  },
+  "stage_2_threshold": 0.04798,
+  "stage_disclosure": {
+    "stage_2": "Top-decile proxy by pd_estimate (L2); NOT observed SICR.",
+    "stage_3": "default == 1 is a loan-month delinquency indicator, not a loan-level credit event. L12 CLOSED: NB01's D-05 check (run 20261201_155812) recorded that TARGET groups perfectly with DPD_INT (100% at DPD_INT=1, 0.80% at DPD_INT=0), consistent with a loan-month delinquency flag.",
+    "stage_3_interpretation": "The Stage 3 share is the share of loan-month observations in a delinquent reporting month. It is NOT the share of loans that have reached a credit event. This is the C6 limitation.",
+    "standard_not_met": "s.5.5.9 \u2014 Stage 2 is a construction and Stage 3 is a month-in-delinquency indicator; neither is an observed IFRS 9 stage.",
+    "disclosed_per": "AP-07 (A07); L12 evidence from NB01 run 20261201_155812",
+    "l12_status": "CLOSED \u2014 evidence recorded; TARGET is a loan-month delinquency flag"
+  },
+  "scenarios": {
+    "Baseline": {
+      "weight": 0.45,
+      "pd_mult": 1.0,
+      "lgd_mult": 1.0,
+      "ecl_per_loan_mean": 1087.2885094154815,
+      "ecl_total": 108728850.94154814,
+      "ecl_per_ead": 0.005288921403468568,
+      "ecl_per_upb": 0.004606383717197678
+    },
+    "Adverse": {
+      "weight": 0.3,
+      "pd_mult": 1.8,
+      "lgd_mult": 1.2,
+      "ecl_per_loan_mean": 2325.038258628265,
+      "ecl_total": 232503825.86282647,
+      "ecl_per_ead": 0.011309734723999858,
+      "ecl_per_upb": 0.00985020837032897
+    },
+    "Severely Adverse": {
+      "weight": 0.15,
+      "pd_mult": 3.0,
+      "lgd_mult": 1.5,
+      "ecl_per_loan_mean": 4393.07735312205,
+      "ecl_total": 439307735.312205,
+      "ecl_per_ead": 0.021369342763045508,
+      "ecl_per_upb": 0.01861161946675048
+    },
+    "Tail Risk": {
+      "weight": 0.1,
+      "pd_mult": 4.5,
+      "lgd_mult": 2.0,
+      "ecl_per_loan_mean": 8228.752064511285,
+      "ecl_total": 822875206.4511286,
+      "ecl_per_ead": 0.040027299599833546,
+      "ecl_per_upb": 0.0348617585807091
+    }
+  },
+  "portfolio": {
+    "total_upb": 23603950000.0,
+    "total_ead": 20557849634.56667,
+    "total_ecl_weighted": 266862811.6244882,
+    "ecl_over_ead": 0.012981066423200993,
+    "ecl_over_upb": 0.011305853961921127,
+    "n_loans": 100000
+  },
+  "stage_aggregation": [
+    {
+      "stage": 1,
+      "n_loans": 89146,
+      "pd_mean": 0.033306820440625474,
+      "lgd_mean": 0.1314189255827519,
+      "ead_total": 18497575772.288887,
+      "ecl_total": 213248195.78890505,
+      "pct_of_portfolio": 89.146,
+      "pct_of_ecl": 79.90929664976096
+    },
+    {
+      "stage": 2,
+      "n_loans": 9915,
+      "pd_mean": 0.10601029853756933,
+      "lgd_mean": 0.13330194251134644,
+      "ead_total": 1875592561.3666666,
+      "ecl_total": 48427236.61071491,
+      "pct_of_portfolio": 9.915000000000001,
+      "pct_of_ecl": 18.146865918080234
+    },
+    {
+      "stage": 3,
+      "n_loans": 939,
+      "pd_mean": 0.13667095314164002,
+      "lgd_mean": 0.13419292012779555,
+      "ead_total": 184681300.91111112,
+      "ecl_total": 5187379.224868243,
+      "pct_of_portfolio": 0.9390000000000001,
+      "pct_of_ecl": 1.943837432158806
+    }
+  ],
+  "guards": [
+    {
+      "id": "AP-02",
+      "criterion": "LGD benchmark",
+      "value": 13.163167452,
+      "unit": "%",
+      "threshold": "40\u201360%",
+      "investigate": "35\u201365%",
+      "fail": "outside 30\u201370%",
+      "verdict": "FAILED"
+    },
+    {
+      "id": "AP-03",
+      "criterion": "EAD / ORG_UPB ratio",
+      "value": 87.09495501628612,
+      "unit": "%",
+      "threshold": "60\u201375%",
+      "investigate": "55\u201380%",
+      "fail": "outside 50\u201385%",
+      "verdict": "FAILED"
+    },
+    {
+      "id": "AP-04",
+      "criterion": "ECL / EAD ratio",
+      "value": 1.2981066423200993,
+      "unit": "%",
+      "threshold": "1\u20133%",
+      "investigate": "0.8\u20133.5%",
+      "fail": "outside 0.5\u20135%",
+      "verdict": "PASS"
+    },
+    {
+      "id": "AP-05",
+      "criterion": "Scenario severity (>=1.5x historical 2008\u20132010)",
+      "value": 4.040397111787503,
+      "unit": "x (SA/Base of this run)",
+      "threshold": ">=1.5x historical",
+      "investigate": "1.3\u20131.5x historical",
+      "fail": "<1.3x historical",
+      "verdict": "NOT_ASSESSED",
+      "verdict_reason": "The 2008\u20132010 historical ECL reference is unavailable in this dataset (L9). The computed value is the Severely-Adverse/Baseline ratio of this run, which is not the comparison AP-05 names. Reporting PASS or FAILED on this value would misrepresent the criterion's status."
+    }
+  ],
+  "guard_failures": [
+    "AP-02",
+    "AP-03"
+  ],
+  "guards_not_assessed": [
+    "AP-05"
+  ],
+  "does_not_contain": [
+    "risk_score",
+    "risk_rating",
+    "recommendation",
+    "validation_verdict",
+    "fairness_status"
+  ],
+  "ownership_note": "The validation verdict (risk_score, risk_rating, recommendation) is authored by NB03, not this notebook. The fairness verdict (FD-05) is authored by NB03. NB04 inherits from NB03."
+}

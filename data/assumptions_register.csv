@@ -1,0 +1,12 @@
+Parameter,Value,Rationale,Regulatory_Reference,Notebook,Section
+RANDOM_STATE,42,Ensures reproducibility across all stochastic operations,OSFI B-13 s.3.2,01,Section 1
+SAMPLE_SIZE,"100,000",Balances computational efficiency with statistical validity,OSFI E-23 s.4.3,01,Section 1
+Missing Investigation Threshold,>20%,Flag and record; column stays (A03 §4.1),OSFI E-23 s.4.3,01,Section 5.3
+Missing Drop Threshold,>50%,Drop columns with >50% missing values,OSFI E-23 s.4.3,01,Section 6
+Numeric Imputation,Median,"Robust to outliers, preserves distribution",OSFI E-23 s.4.3,01,Section 6
+Categorical Imputation,Mode,Preserves category distribution,OSFI E-23 s.4.3,01,Section 6
+Outlier Treatment,Winsorization (1st/99th),"Less destructive than removal, common in risk modeling",OSFI E-23 s.4.3,01,Section 6
+LTV Threshold,80%,Aligns with mortgage insurance (PMI) requirement,"HMDA, PMI",01,Section 4.1
+FICO Cutoffs,"680, 720, 760",Industry standard for mortgage risk segmentation,Fannie Mae risk bands,01,Section 4.1
+Default Definition,90+ DPD,Industry standard for mortgage default,"FFIEC, OCC, IFRS 9",01,Section 4.1
+CECL vs IFRS 9,IFRS 9 applied to CECL-source data,Demonstrate IFRS 9 methodology using representative data,IFRS 9 s.5.5,01,Section 2.1
